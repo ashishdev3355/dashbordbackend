@@ -12,6 +12,8 @@ const ScanDetail = async (req, res) => {
       app_version,
       scan_start_time,
       scan_end_time,
+      scan_ended,
+      failure_reason,
       limit = 30,
       page = 1
     } = req.query;
@@ -55,6 +57,14 @@ const ScanDetail = async (req, res) => {
     if (scan_end_time) {
       values.push(scan_end_time);
       filters.push(`scan.scan_end_time <= $${values.length}`);
+    }
+    if (scan_ended) {
+      values.push(scan_ended);
+      filters.push(`scan.scan_ended = $${values.length}`);
+    }
+    if (failure_reason) {
+      values.push(failure_reason);
+      filters.push(`scan.failure_reason = $${values.length}`);
     }
 
     // 🔢 Pagination
