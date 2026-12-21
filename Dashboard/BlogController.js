@@ -71,6 +71,22 @@ function formatBlog(row) {
   };
 }
 
+// The dashboard sends the same names formatBlog returns (publishedDate, author.name...),
+// while the table uses published_date style names. Accept both.
+function blogFields(body) {
+  const b = body || {};
+  const author = b.author || {};
+  return {
+    ...b,
+    published_date: b.published_date ?? b.publishedDate,
+    reading_time: b.reading_time ?? b.readingTime,
+    featured_image: b.featured_image ?? b.featuredImage,
+    author_name: b.author_name ?? author.name,
+    author_role: b.author_role ?? author.role,
+    author_avatar: b.author_avatar ?? author.avatar
+  };
+}
+
 // Helper: Audit logger
 async function logAudit(blogId, action, changedBy, changes) {
   try {
@@ -232,7 +248,7 @@ async function createBlog(req, res) {
       author_role,
       author_avatar,
       sort_order
-    } = req.body;
+    } = blogFields(req.body);
 
     if (!title || !title.trim()) {
       return res.status(400).json({ error: 'Article title is required' });
@@ -314,7 +330,7 @@ async function updateBlog(req, res) {
       author_role,
       author_avatar,
       sort_order
-    } = req.body;
+    } = blogFields(req.body);
 
     const existingRes = await pool.query('SELECT * FROM blogs WHERE id = $1', [id]);
     if (existingRes.rows.length === 0) {
