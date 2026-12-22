@@ -38,11 +38,11 @@ const LiveDateCommandsUplode = require("./Dashboard/LiveDateCommandsUplode.js");
 // Router for file uploads (FaultUplodes exports a router)
 // -------------------------------
 // router.use('/FaultUplodes',requireAuth, rbacMiddleware, FaultUplodes);
-router.use('/faultCodes', faultCodes);
+router.use('/faultCodes', requireAuth, rbacMiddleware, faultCodes);
 router.use('/uplodeactivationcode', requireAuth, rbacMiddleware, uplodeactivationcode);
 router.use('/UpdatesCommands', requireAuth, rbacMiddleware, UpdatesCommands);
 // router.use('/LiveDateCommandsUplode', requireAuth, rbacMiddleware, LiveDateCommandsUplode);
-router.use('/LiveDateCommandsUplode', LiveDateCommandsUplode);
+router.use('/LiveDateCommandsUplode', requireAuth, rbacMiddleware, LiveDateCommandsUplode);
 // router.use('/UpdatesCommands', UpdatesCommands);
 
 
