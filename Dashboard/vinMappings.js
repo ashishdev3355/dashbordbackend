@@ -1,3 +1,9 @@
+// A code normally maps to one name. When a code means different things, it maps to a list:
+//   { name, from, to }   valid for these model years
+//   { name, region }     valid for VINs from this region
+//   { name, makers }     valid for these VIN prefixes
+//   { name }             used when no entry with a condition matches
+// See lookup() in VinDecoder.js. Never add the same key twice: the last one silently wins.
 
 
 
@@ -142,23 +148,46 @@ const model_year_mapping = {
 
 const Manufacturer_mapping = {
                     "1C7"	:"FCA US ",
-                    "1C6"	:"FCA US ",
-                    "1C4"	:"FCA US ",
-                    "2C4"	:"FCA Canada",
+                    "1C6": [
+                      { name: "FCA US" },
+                      { name: "Chrysler Group (all brands) truck 2012–", from: 2012 }
+                    ],
+                    "1C4": [
+                      { name: "FCA US" },
+                      { name: "Chrysler brand MPV 1990–2005", from: 1990, to: 2005 },
+                      { name: "Chrysler Group (all brands) MPV 2012–", from: 2012 }
+                    ],
+                    "2C4": [
+                      { name: "FCA Canada" },
+                      { name: "Chrysler brand MPV/SUV 2000–2005", from: 2000, to: 2005 },
+                      { name: "Chrysler Group (all brands) MPV (including Lancia & VW) 2012-", from: 2012 }
+                    ],
                     "2C6"	:"FCA Canada",
-                    "2C7"	:"FCA Canada",
-                    "3C4"	:"Chrysler mexico",
-                    "3C6"	:"Chrysler mexico",
-                    "3C7"	:"Chrysler mexico",
+                    "2C7": "FCA Canada / Pontiac (CAMI Automotive)",
+                    "3C4": [
+                      { name: "Chrysler mexico" },
+                      { name: "Chrysler brand MPV 2001–2005", from: 2001, to: 2005 },
+                      { name: "Chrysler Group (all brands) MPV (including Fiat) 2012-", from: 2012 }
+                    ],
+                    "3C6": [
+                      { name: "Chrysler mexico" },
+                      { name: "Chrysler Group (all brands) truck 2012–", from: 2012 }
+                    ],
+                    "3C7": [
+                      { name: "Chrysler mexico" },
+                      { name: "Chrysler Group (all brands) incomplete vehicle 2012–", from: 2012 }
+                    ],
                     "AAA"	:"Audi South Africa made by Volkswagen of South Africa",
                     "AAK"	:"FAW Vehicle Manufacturers SA (PTY) Ltd.",
                     "AAM"	:"MAN Automotive (South Africa) (Pty) Ltd. (includes VW Truck & Bus)",
                     "AAP"	:"VIN restamped by South African Police Service (so-called SAPVIN)",
                     "AAV"	:"Volkswagen South Africa",
-                    "MEX" : "Volkswagen India",
+                    "MEX": [
+                      { name: "Volkswagen India", to: 2014 },
+                      { name: "Škoda Auto Volkswagen India Pvt. Ltd.", from: 2015 }
+                    ],
                     "AAW"	:"Challenger Trailers (South Africa)",
-                    "ABJ"	:"Mitsubishi Colt & Triton pickups made by Mercedes-Benz South Africa 1994–2011",
-                    "ABJ"	:"Mitsubishi Fuso made by Daimler Trucks & Buses Southern Africa",
+                    "ABJ": "Mitsubishi / Mitsubishi Fuso (South Africa)",
                     "ACV"	:"Isuzu Motors South Africa 2018-",
                     "AC5"	:"Hyundai Automotive South Africa",
                     "ADD"	:"UD Trucks Southern Africa (Pty) Ltd.",
@@ -170,7 +199,7 @@ const Manufacturer_mapping = {
                     "AFB"	:"Mazda BT-50 made by Ford Motor Company of Southern Africa",
                     "AHH"	:"Hino South Africa",
                     "AHM"	:"Honda Ballade made by Mercedes-Benz South Africa 1982–2000",
-                    "AHT"	:"Toyota South Africa Motors (Pty.) Ltd.",
+                    "AHT": "Toyota South Africa",
                     "BUK"	:"Kiira Motors Corporation, Uganda",
                     "BR1"	:"Mercedes-Benz Algeria (SAFAV MB)",
                     "DF9"	:"Laraki",
@@ -211,25 +240,18 @@ const Manufacturer_mapping = {
                     "JHA"	:"Hino truck",
                     "JHB"	:"Hino incomplete vehicle",
                     "JHD"	:"Hino",
-                    "JHF"	:"Hino",
+                    "JHF": "Hino / Honda",
                     "JHH"	:"Hino incomplete vehicle",
-                    "JHF"   :"Honda",
                     "JHG"   :"Honda",
-                    "JHL"   :"Honda",
-                    "JHM"   :"Honda",
+                    "JHL": "Honda MPV/SUV",
+                    "JHM": "Honda car",
                     "JHN"   :"Honda",
                     "JHZ"   :"Honda",
-                    "JH1"   :"Honda",
-                    "JH2"   :"Honda",
-                    "JH3"   :"Honda",
-                    "JH4"   :"Honda",
+                    "JH1": "Honda truck",
+                    "JH2": "Honda motorcycle/ATV",
+                    "JH3": "Honda ATV",
+                    "JH4": "Acura car",
                     "JH5"   :"Honda",
-                    "JHL"	:"Honda MPV/SUV",
-                    "JHM"	:"Honda car",
-                    "JH1"	:"Honda truck",
-                    "JH2"	:"Honda motorcycle/ATV",
-                    "JH3"	:"Honda ATV",
-                    "JH4"	:"Acura car",
                     "JH6"	:"Hino incomplete vehicle",
                     "JJ3"	:"Chrysler brand car made by Mitsubishi Motors",
                     "JKA"	:"Kawasaki (motorcycles)",
@@ -310,8 +332,10 @@ const Manufacturer_mapping = {
                     "KL4":	"GM Korea (Buick)",
                     "KL5":	"GM Daewoo (Suzuki)",
                     "KL6":	"GM Daewoo (GMC)",
-                    "KL7":	"Daewoo (GM Canada brands: Passport, Asuna (Pre-2000))",
-                    "KL7":	"GM Daewoo/GM Korea (Chevrolet MPV/SUV (Post-2000))",
+                    "KL7": [
+                      { name: "Daewoo (GM Canada brands: Passport, Asuna (Pre-2000))", to: 2000 },
+                      { name: "GM Daewoo/GM Korea (Chevrolet MPV/SUV (Post-2000))", from: 2001 }
+                    ],
                     "KL8":	"GM Daewoo/GM Korea (Chevrolet car (Spark))",
                     "KM"	:"Hyundai",
                     "KMC":	"Hyundai commercial truck",
@@ -377,8 +401,7 @@ const Manufacturer_mapping = {
                     "LFY":	"Changshu Light Motorcycle Factory",
                     "LF3":	"Lifan Motorcycle",
                     "LGA":	"Dongfeng Commercial Vehicle Co., Ltd. trucks",
-                    "LGB":	"Dongfeng Nissan",
-                    "LGB":	"Dongfeng Commercial Vehicle Co., Ltd. buses",
+                    "LGB": "Dongfeng Nissan / Dongfeng Commercial Vehicle Co., Ltd.",
                     "LGG":	"Dongfeng Liuzhou Motor",
                     "LGJ":	"Dongfeng Fengshen (Aeolus)",
                     "LGL":	"Guilin Daewoo",
@@ -389,16 +412,13 @@ const Manufacturer_mapping = {
                     "LHG":	"Guangzhou Honda",
                     "LH1":	"FAW-Haima, China",
                     "LJC":	"Jincheng Corporation",
-                    "LJD":	"Dongfeng Yueda Kia",
-                    "LJD":	"Yueda - Human Horizons HiPhi",
+                    "LJD": "Dongfeng Yueda Kia / Human Horizons HiPhi",
                     "LJN":	"Zhengzhou Nissan",
                     "LJS":	"Yaxing Coach",
-                    "LJU":	"Shanghai Maple Automobile & Kandi",
-                    "LJU":	"Lotus/Geely",
+                    "LJU": "Shanghai Maple Automobile & Kandi / Lotus/Geely",
                     "LJV":	"Sinotruk Chengdu Wangpai Commercial Vehicle Co., Ltd.",
                     "LJX":	"JMC Ford",
-                    "LJ1":	"JAC, China",
-                    "LJ1":	"Nio, Inc.",
+                    "LJ1": "JAC, China / Nio, Inc.",
                     "LJ8":	"Zotye Auto",
                     "LKC":	"Changhe",
                     "LKG":	"Youngman Lotus Automobile Co., Ltd.",
@@ -452,8 +472,7 @@ const Manufacturer_mapping = {
                     "LVR":	"Changan Mazda",
                     "LVS":	"Changan Ford & Changan Ford Mazda",
                     "LVV":	"Chery Automobile",
-                    "LVX":	"Landwind (discontinued in 2021)",
-                    "LVX":	"Aiways Automobiles Company Ltd",
+                    "LVX": "Landwind / Aiways Automobiles Company Ltd",
                     "LVY":	"Volvo Cars Daqing factory",
                     "LVZ":	"Dongfeng Sokon Motor Company (DFSK)",
                     "LV3":	"National Electric Vehicle Sweden AB (NEVS)",
@@ -496,8 +515,7 @@ const Manufacturer_mapping = {
                     "MA1"	:"Mahindra & Mahindra",
                     "MA7"	:"Hindustan Motors Ltd & Mitsubishi Motors & Isuzu models made by Hindustan Motors",
                     "MBF"	:"Royal Enfield",
-                    "MBH"	:"Nissan Pixo made by Maruti Suzuki India Limited",
-                    "AHT"	:"Toyota South Africa	",
+                    "MBH": "Maruti Suzuki India",
                     "JT"    :"Toyota",
                     "MBJ"	:"Toyota Kirloskar Motor Pvt. Ltd. INDIA",
                     "MBK"	:"MAN Trucks India Pvt. Ltd.",
@@ -523,7 +541,6 @@ const Manufacturer_mapping = {
                     "MEG"	:"Harley-Davidson India",
                     "MER"	:"Benelli India",
                     "MET"	:"Piaggio India (Vespa)",
-                    "MEX"	:"Škoda Auto Volkswagen India Pvt. Ltd. 2015 on",
                     "ME1"	:"India Yamaha Motor Pvt. Ltd.",
                     "ME3"	:"Royal Enfield",
                     "ME4"	:"Honda Motorcycle and Scooter India",
@@ -651,8 +668,7 @@ const Manufacturer_mapping = {
                     "R4N":	"Elyx Smart Technology Holdings (Hong Kong) Ltd.",
                     "SAA":	"Austin",
                     "SAB":	"Optare",
-                    "SAD":	"Daimler Company Limited (until April 1987)",
-                    "SAD":	"Jaguar SUV (E-Pace, F-Pace, I-Pace)",
+                    "SAD": "Jaguar SUV (E-Pace, F-Pace, I-Pace)",
                     "SAF":	"ERF trucks",
                     "SAH":	"Honda made by Austin Rover Group",
                     "SAJ":	"Jaguar passenger car UK",
@@ -663,21 +679,13 @@ const Manufacturer_mapping = {
                     "SAX":	"Austin-Rover Group including Sterling Cars",
                     "SAY":	"Norton Motorcycles",
                     "SAZ":	"Freight Rover",
-                    "SA9":	"Morgan",
-                    "SA9":	"OX Global",
-                    "SA9":"Panther",
+                    "SA9": "Small-volume UK maker",
                     "005":"Panther",
-                    "SA9":"TVR",
                     "019"	:"TVR",
-                    "SA9":"Westfield Sportscars",
                     "039":"Westfield Sportscars",
-                    "SA9":"McLaren F1",
                     "048":"McLaren F1",
-                    "SA9":"Marcos Engineering",
                     "050":"Marcos Engineering",
-                    "SA9":"MG Sport and Racing",
                     "130":"MG Sport and Racing",
-                    "SA9":"Morgan 3-Wheeler, Super 3",
                     "202":"Morgan 3-Wheeler, Super 3",
                     "SBB":	"Leyland Vehicles",
                     "SBC":	"Iveco Ford Truck",
@@ -789,8 +797,7 @@ const Manufacturer_mapping = {
                     "VAN":	"MAN Austria/Steyr-Daimler-Puch Steyr Trucks",
                     "VAV":	"Schwarzmüller",
                     "VA0":	"ÖAF",
-                    "VBK":	"KTM",
-                    "VBK":	"Husqvarna Motorcycles & Gas Gas under KTM ownership",
+                    "VBK": "KTM / Husqvarna Motorcycles / Gas Gas",
                     "VCF":	"Fisker Inc. (Fisker Ocean) made by Magna Steyr",
                     "VF1":	"Renault & Eagle Medallion made by Renault",
                     "VF2":	"Renault Trucks",
@@ -1044,15 +1051,13 @@ const Manufacturer_mapping = {
                     "ZAM"	:"Maserati",
                     "ZAP"	:"Piaggio/Vespa/Gilera",
                     "ZAR"	:"Alfa Romeo",
-                    "ZAS"	:"Alfa Romeo Alfasud & Sprint through 1989",
-                    "ZAS"	:"Alfa Romeo SUV 2018-",
+                    "ZAS": "Alfa Romeo",
                     "ZBB"	:"Bertone",
                     "ZBN"	:"Benelli",
                     "ZBW"	:"Rayton-Fissore Magnum",
                     "ZC2"	:"Chrysler TC by Maserati",
                     "ZCF"	:"Iveco",
-                    "ZCG"	:"Cagiva SpA / MV Agusta",
-                    "ZCG"	:"Husqvarna Motorcycles Under MV Agusta ownership",
+                    "ZCG": "Cagiva / MV Agusta / Husqvarna Motorcycles",
                     "ZCM"	:"Menarini - IIA / BredaMenariniBus",
                     "ZDC"	:"Honda Italia Industriale SpA",
                     "ZDF"	:"Ferrari Dino",
@@ -1106,11 +1111,10 @@ const Manufacturer_mapping = {
                     "1BA"	:"Blue Bird Corporation bus",
                     "1BB"	:"Blue Bird Wanderlodge MPV",
                     "1BD"	:"Blue Bird Corporation incomplete vehicle",
-                    "1C3"	:"Chrysler brand car 1981–2011",
-                    "1C3"	:"Chrysler Group (all brands) car (including Lancia) 2012-",
-                    "1C4"	:"Chrysler brand MPV 1990–2005",
-                    "1C4"	:"Chrysler Group (all brands) MPV 2012–",
-                    "1C6"	:"Chrysler Group (all brands) truck 2012–",
+                    "1C3": [
+                      { name: "Chrysler brand car 1981–2011", to: 2011 },
+                      { name: "Chrysler Group (all brands) car (including Lancia) 2012-", from: 2012 }
+                    ],
                     "1C8"	:"Chrysler brand MPV 2001–2005",
                     "1CM"	:"Checker Motors Corporation",
                     "1CU"	:"Cushman Haulster (Cushman division of Outboard Marine Corporation)",
@@ -1129,9 +1133,11 @@ const Manufacturer_mapping = {
                     "1FV"	:"Freightliner",
                     "1F1"	:"Ford SUV - Limousine (through 2009)",
                     "1F6"	:"Ford stripped chassis made by Detroit Chassis LLC",
-                    "1G0"	:"GMC 'bus' (van with more than 3 rows of seats) 1981–1986",
-                    "1G0"	:"GMC Rapid Transit Series (RTS) bus 1981–1984",
-                    "1G0"	:"Opel car 2007–2017",
+                    "1G0": [
+                      { name: "GMC 'bus' (van with more than 3 rows of seats) 1981–1986", from: 1981, to: 1986 },
+                      { name: "GMC Rapid Transit Series (RTS) bus 1981–1984", from: 1981, to: 1984 },
+                      { name: "Opel car 2007–2017", from: 2007, to: 2017 }
+                    ],
                     "1G1"	:"Chevrolet car",
                     "1G2"	:"Pontiac car",
                     "1G3"	:"Oldsmobile car",
@@ -1139,8 +1145,10 @@ const Manufacturer_mapping = {
                     "1G5"	:"GMC MPV/SUV 1981–1986",
                     "1G6"	:"Cadillac car",
                     "1G7"	:"Pontiac car only sold by GM Canada",
-                    "1G8"	:"Chevrolet MPV/SUV 1981–1986",
-                    "1G8"	:"Saturn car 1991–2010",
+                    "1G8": [
+                      { name: "Chevrolet MPV/SUV 1981–1986", from: 1981, to: 1986 },
+                      { name: "Saturn car 1991–2010", from: 1991, to: 2010 }
+                    ],
                     "1GA"	:"Chevrolet 'bus' (van with more than 3 rows of seats)",
                     "1GB"	:"Chevrolet incomplete vehicles",
                     "1GC"	:"Chevrolet truck",
@@ -1148,9 +1156,11 @@ const Manufacturer_mapping = {
                     "1GE"	:"Cadillac incomplete vehicle",
                     "1GF"	:"Flxible bus",
                     "1GG"	:"Isuzu pickup trucks made by GM",
-                    "1GH"	:"GMC Rapid Transit Series (RTS) bus 1985–1986",
-                    "1GH"	:"Oldsmobile MPV/SUV 1990–2004",
-                    "1GH"	:"Holden Acadia 2019–2020",
+                    "1GH": [
+                      { name: "GMC Rapid Transit Series (RTS) bus 1985–1986", from: 1985, to: 1986 },
+                      { name: "Oldsmobile MPV/SUV 1990–2004", from: 1990, to: 2004 },
+                      { name: "Holden Acadia 2019–2020", from: 2019, to: 2020 }
+                    ],
                     "1GJ"	:"GMC 'bus' (van with more than 3 rows of seats) 1987–",
                     "1GK"	:"GMC MPV/SUV 1987–",
                     "1GM"	:"Pontiac MPV",
@@ -1183,8 +1193,7 @@ const Manufacturer_mapping = {
                     "1M4"	:"Mack Truck USA",
                     "1N4":"	Nissan car",
                     "1N6":"	Nissan truck",
-                    "1N9":"/019	Neoplan USA",
-                    "1N9":"/393	Nikola Corporation",
+                    "1N9": "Small-volume US maker",
                     "1NK":"	Kenworth incomplete vehicle",
                     "1NP":"	Peterbilt incomplete vehicle",
                     "1NX":"	Toyota car made by NUMMI",
@@ -1235,16 +1244,17 @@ const Manufacturer_mapping = {
                     "2B6"	:"Dodge incomplete vehicle 1981–2002",
                     "2B7"	:"Dodge truck 1981–2002",
                     "2C1"	:"Geo/Chevrolet car made by CAMI Automotive",
-                    "2C3"	:"Chrysler brand car 1981–2011",
-                    "2C3"	:"Chrysler Group (all brands) car (including Lancia) 2012-",
-                    "2C4"	:"Chrysler brand MPV/SUV 2000–2005",
-                    "2C4"	:"Chrysler Group (all brands) MPV (including Lancia & VW) 2012-",
-                    "2C7"	:"Pontiac car made by CAMI Automotive only sold by GM Canada",
+                    "2C3": [
+                      { name: "Chrysler brand car 1981–2011", to: 2011 },
+                      { name: "Chrysler Group (all brands) car (including Lancia) 2012-", from: 2012 }
+                    ],
                     "2C8"	:"Chrysler brand MPV/SUV 2001–2005",
                     "2CC"	:"American Motors Corporation MPV",
                     "2CG"	:"Asüna/Pontiac SUV made by CAMI Automotive only sold by GM Canada",
-                    "2CK"	:"GMC Tracker SUV made by CAMI Automotive only sold by GM Canada 1990–1991 only",
-                    "2CK"	:"Pontiac Torrent SUV made by CAMI Automotive 2006–2009 only",
+                    "2CK": [
+                      { name: "GMC Tracker SUV made by CAMI Automotive only sold by GM Canada 1990–1991 only", from: 1990, to: 1991 },
+                      { name: "Pontiac Torrent SUV made by CAMI Automotive 2006–2009 only", from: 2006, to: 2009 }
+                    ],
                     "2CM"	:"American Motors Corporation car",
                     "2CN"	:"Geo/Chevrolet SUV made by CAMI Automotive 1990–2011 only",
                     "2CT"	:"GMC Terrain SUV made by CAMI Automotive 2010–2011 only",
@@ -1336,12 +1346,10 @@ const Manufacturer_mapping = {
                     "3B4"	:"Dodge SUV 1986–1993",
                     "3B6"	:"Dodge incomplete vehicle 1981–2002",
                     "3B7"	:"Dodge truck 1981–2002",
-                    "3C3"	:"Chrysler brand car 1981–2011",
-                    "3C3"	:"Chrysler Group (all brands) car (including Fiat) 2012-",
-                    "3C4"	:"Chrysler brand MPV 2001–2005",
-                    "3C4"	:"Chrysler Group (all brands) MPV (including Fiat) 2012-",
-                    "3C6"	:"Chrysler Group (all brands) truck 2012–",
-                    "3C7"	:"Chrysler Group (all brands) incomplete vehicle 2012–",
+                    "3C3": [
+                      { name: "Chrysler brand car 1981–2011", to: 2011 },
+                      { name: "Chrysler Group (all brands) car (including Fiat) 2012-", from: 2012 }
+                    ],
                     "3C8"	:"Chrysler brand MPV 2001–2005",
                     "3CE"	:"Volvo Buses de Mexico",
                     "3CG"	:"KTMMEX, TANK, INC.",
@@ -1359,8 +1367,10 @@ const Manufacturer_mapping = {
                     "3FN"	:"Ford F-650/F-750 made by Blue Diamond Truck Co. (truck)",
                     "3FR"	:"Ford F-650/F-750 made by Blue Diamond Truck Co. (incomplete vehicle)",
                     "3FT"	:"Ford truck",
-                    "3G0"	:"Saab 9-4X 2011",
-                    "3G0"	:"Holden Equinox 2018–2020",
+                    "3G0": [
+                      { name: "Saab 9-4X 2011", from: 2011, to: 2011 },
+                      { name: "Holden Equinox 2018–2020", from: 2018, to: 2020 }
+                    ],
                     "3G1"	:"Chevrolet car",
                     "3G2"	:"Pontiac car",
                     "3G4"	:"Buick car",
@@ -1418,8 +1428,10 @@ const Manufacturer_mapping = {
                     "4G2"	:"Pontiac Sunfire convertible made by Genasys L.C. – a GM/ASC joint venture",
                     "4G3"	:"Toyota Cavalier made by GM",
                     "4G5"	:"General Motors EV1",
-                    "4GD"	:"WhiteGMC Brigadier 1988–1989 made by GM",
-                    "4GD"	:"Opel Sintra",
+                    "4GD": [
+                      { name: "WhiteGMC Brigadier 1988–1989 made by GM", from: 1988, to: 1989 },
+                      { name: "Opel Sintra" }
+                    ],
                     "4GL"	:"Buick incomplete vehicle",
                     "4GT"	:"Isuzu incomplete vehicle built by GM",
                     "4JG"	:"Mercedes-Benz SUV",
@@ -1432,8 +1444,10 @@ const Manufacturer_mapping = {
                     "4N2"	:"Nissan Quest made by Ford",
                     "4NU"	:"Isuzu Ascender made by GM",
                     "4P1"	:"Pierce Manufacturing Inc. USA",
-                    "4P3"	:"Plymouth car made by Diamond-Star Motors factory 1990–1994",
-                    "4P3"	:"Mitsubishi Motors SUV made by Mitsubishi Motor Manufacturing of America 2013–2015 for export only",
+                    "4P3": [
+                      { name: "Plymouth car made by Diamond-Star Motors factory 1990–1994", from: 1990, to: 1994 },
+                      { name: "Mitsubishi Motors SUV made by Mitsubishi Motor Manufacturing of America 2013–2015 for export only", from: 2013, to: 2015 }
+                    ],
                     "4RK"	:"Nova Bus & Prevost made by Nova Bus (US) Inc.",
                     "4S1"	:"Isuzu truck made by Subaru Isuzu Automotive",
                     "4S2"	:"Isuzu SUV made by Subaru Isuzu Automotive",
@@ -1643,8 +1657,7 @@ const Manufacturer_mapping = {
                     "94N"	:"RWM Brazil",
                     "94T"	:"Troller Veículos Especiais",
                     "95P"	:"CAOA Hyundai & CAOA Chery",
-                    "95V"	:"Dafra Motos (motorscooters from SYM) & Ducati, KTM, & MV Agusta assembled by Dafra",
-                    "95V"	:"BMW motorcycles assembled by Dafra Motos 2009–2016",
+                    "95V": "Dafra Motos (also BMW, Ducati, KTM and MV Agusta motorcycles)",
                     "95Z"	:"Buell Motorcycle Company assembled by Harley-Davidson Brazil",
                     "953"	:"VW Truck & Bus / MAN Truck & Bus",
                     "96P"	:"Kawasaki",
@@ -1706,7 +1719,7 @@ const model_name_mapping_mahindra = {
                         "YT":	"XUV 500",	
                         "YL":	"XUV 500",	
                         "YU":	"XUV 500",	
-                        "YW":	"XUV 500",	
+                        "YW": "XUV 500",
                         "TA":	"Mahindra Scorpio",	
                         "ZP":	"Bolero MAXI Truck Plus",	
                         "ZN":	"Bolero Pickup 2WD",	
@@ -1717,11 +1730,13 @@ const model_name_mapping_mahindra = {
                         "YA":	"Mahindra Xylo",	
                         "KA":	"Mahindra Jeeto",	
                         "FT":	"Supro Cargo VAN",	
-                        "VB":	"Mahindra KUV 100",	
+                        "VB": "Mahindra KUV 100",
                         "YG":	"Mahindra Quanto",	
                         "NM":	"XUV 300",	
-                        "NA":	"TUV 300",
-                        "NA":	"XUV300",	
+                        "NA": [
+                          { name: "TUV 300" },
+                          { name: "XUV 300" }
+                        ],
                         "NY":	"Vitara Brezza",	
                         "KD":		" ",
                         "RU":		" ",
@@ -1734,9 +1749,7 @@ const model_name_mapping_mahindra = {
                         "YC":		" ",
                         "LE":		" ",
                         "FN":	"Supro",	
-                        "YW":	"Xuv500",
                         "UJ":	"Thar",	
-                        "VB":	"KUV100"	
                         }
     
 const plant_mapping_mahindra = {
@@ -1750,34 +1763,31 @@ const plant_mapping_mahindra = {
 const model_name_mapping_audi = {
     
             "42": "R8 Coupe: 2007-, GT: 2010-, GT Spyder: 2011-, Spyder: 2009-",
-            "89Q": "80/90 Coupe/Cabriolet/Saloon/Avant: 1987-1992",
+            "89": "80/90 Coupe/Cabriolet/Saloon/Avant: 1987-1992",
             "4A": "100 Saloon/Avant: 1991-1994, A6 Saloon/Avant: 1995-1997, S6 Saloon/Avant: 1995-1997, S6 Plus Avant: 1996-1997",
             "4B": "A6 Saloon/Avant: 1997-2004, RS6 Saloon/Avant: 2002-2005, S6 Saloon/Avant: 1997-2004",
             "4D": "A8 Saloon: 1997-2002, S8 Saloon: 1994-2002",
             "4E": "A8 Saloon: 2002-2009, S8 Saloon: 2002-2010",
             "4F": "A6 Allroad: 2007-2011, A6 Saloon/Avant: 2004-2011, S6 Saloon/Avant: 2004-2011, RS6 Saloon/Avant: 2008-2011",
-            "4G": "A6 Saloon/Avant: 2011-, S6 Saloon/Avant: 2011-",
-            "4G": "A7 Sportback: 2011-, S7 Sportback: 2012-	",
+            "4G": [
+              { name: "A6 Saloon/Avant: 2011-, S6 Saloon/Avant: 2011-" },
+              { name: "A7 Sportback: 2011-, S7 Sportback: 2012-" }
+            ],
             "4H": "A8 Saloon: 2010-, S8 Saloon: 2010-",
-            "4L": "Q7 SUV: 2006-2009",
-            "4L9": "Q7 SUV: 2009-",
+            "4L": "Q7 SUV: 2006-",
             "4Z": "A6 Allroad: 2000-2005",
             "8B": "Coupe 1989-1996",
             "8C": "80/90 Coupe/Cabriolet/Saloon/Avant: 1992-1995, RS2 Avant: 1994-1996	",
             "8D": "A4 Saloon/Avant: 1994-2001, RS4 Avant: 2000-2002, S4 Saloon/Avant: 1997-2001	",
-            "8E": "A4 Saloon/Avant: 2001-2005, RS4 Saloon/Avant: 2006-2008, S4 Saloon/Avant: 2001-2005",
-            "8EC": "A4 Saloon: 2005-2008, S4 Saloon: 2005-2008",
-            "8ED": "A4 Avant: 2005-2008, S4 Avant: 2005-2008",
-            "8F7": "A5 Cabriolet: 2010-, S5 Cabriolet: 2009-",
+            "8E": "A4 Saloon/Avant: 2001-2008, RS4 Saloon/Avant: 2006-2008, S4 Saloon/Avant: 2001-2008",
+            "8F": "A5 Cabriolet: 2010-, S5 Cabriolet: 2009-",
             "8G": "Cabriolet: 1992-2000	",
-            "8H": "A4 Cabriolet: 2003-2005, S4 Cabriolet: 2004-2005	",
-            "8HE": "A4 Cabriolet: 2005-2007, RS4 Cabriolet: 2007-2009, S4 Cabriolet: 2005-2007",
+            "8H": "A4 Cabriolet: 2003-2007, RS4 Cabriolet: 2007-2009, S4 Cabriolet: 2004-2007",
             "8J": "TT RS Coupe/Roadster: 2010-, TT/TTS Coupe/Roadster: 2007-",
             "8K": "A4 Allroad: 2010-, A4 Saloon/Avant: 2008-, S4 Saloon/Avant: 2008-",
             "8L": "A3 Hatchback/Sportback: 1997-2003, S3 Hatchback/Sportback: 1997-2003	",
             "8N": "TT Coupe/Roadster: 1999-2006	",
-            "8P": "A3 Hatchback/Sportback: 2004-, S3 Hatchback/Sportback: 2004-, RS3 Sportback: 2011-",
-            "8P8": "A3 Cabriolet: 2008-	",
+            "8P": "A3 Hatchback/Sportback: 2004-, S3 Hatchback/Sportback: 2004-, RS3 Sportback: 2011-, A3 Cabriolet: 2008-",
             "8R": "Q5 SUV 2009-	",
             "8T": "A5 Coupe/Sportback: 2008-, RS5 Coupe: 2010-, S5 Coupe/Sportback: 2008-",
             "8U": "Q3 SUV: 2011-",
@@ -1814,15 +1824,21 @@ const plant_name_mapping_audi = {
         "L" : "Lagos, Nigeria",
         "M" : "Puebla, Mexico",
         "N" : "Neckarsulm, Germany",
-        "P" : "Mosel, Germany",
-        "P" : "Anchieta, Brazil",
+        "P": [
+          { name: "Mosel, Germany", region: "Europe" },
+          { name: "Anchieta, Brazil", region: "South America" }
+        ],
         "R" : "Martorell, Spain",
         "S" : "Salzgitter, Germany",
-        "T" : "Sarajevo, Bosnia",
-        "T" : "Taubaté, Brazil",
+        "T": [
+          { name: "Sarajevo, Bosnia", region: "Europe" },
+          { name: "Taubaté, Brazil", region: "South America" }
+        ],
         "U" : "Uitenhage, South Africa",
-        "V" : "Westmoreland, USA (up to 1994)",
-        "V" : "Palmela, Portugal (from 1994)",
+        "V": [
+          { name: "Westmoreland, USA", to: 1994 },
+          { name: "Palmela, Portugal", from: 1995 }
+        ],
         "W" : "Wolfsburg, Germany",
         "X" : "Poznan, Poland",
         "Y" : "Pamplona, Spain",
@@ -1832,55 +1848,69 @@ const plant_name_mapping_audi = {
         "4" : "Curitiba, Brazil",
         "6" : "Düsseldorf, Germany (Mercedes-Benz)",
         "7" : "Ludwigsfelde, Germany (Mercedes-Benz)",
-        "8" : "Dresden, Germany",
-        "8" : "General Pacheco, Argentina",
+        "8": [
+          { name: "Dresden, Germany", region: "Europe" },
+          { name: "General Pacheco, Argentina", region: "South America" }
+        ],
         "9" : "Wrzesnia, Poland",
 }
 // Volkswagen
 const model_name_mapping_volkswagen = {
             "11" :" VW 1200 (Typ 111) / Tipo 1 (Typ 111, 113) [1983...1997] /Volkswagen Kaffer/",
             "12" :" up! (Typ 6A1, 6A5) [2014...]",
-            "13" :" Scirocco (Typ 137) [2008...2012]",
-            "13" :" Scirocco (Typ 138) [2015...]",
+            "13": [
+              { name: "Scirocco (Typ 137) [2008...2012]", from: 2008, to: 2012 },
+              { name: "Scirocco (Typ 138) [2015...]", from: 2015 }
+            ],
             "14" :" Caddy I (Typ 147, 148, 1AE) [1983...1992)",
-            "15" :" Golf I Cabrio / Rabbit Convertible (Typ 154, 155) [1983...1992]",
-            "15" :" Bora (Typ 152) [2009...]",
-            "15" :" Jetta I (Typ 161, 162, 163, 164) [1983]",
-            "15" :" Golf II (Typ 171,172, 173, 174) [1983]",
-            "15" :" Scirocco (Typ 533, 534) [1983]",
-            "16" :" Golf I Cabrio / Rabbit Convertible (Typ 154, 155) [1983...1984]",
-            "16" :" Golf II (Typ 171, 172, 173, 174) [1983...1984]",
-            "16" :" Golf II (Typ 191, 192, 193, 194) [1986]",
-            "16" :" Golf Syncro (Typ 191, 192, 193, 194) [1988]",
-            "16" :" Golf (Syncro) (Typ 1G1) [1987...1989]",
-            "16" :" Rallye Golf Syncro (Typ 1G4) [1988]",
-            "16" :" Jetta II (Typ 161, 162, 163, 164) [1983...1984]",
-            "16" :" Jetta II (Typ 165, 166, 167, 168) [1986]",
-            "16" :" Jetta / Vento (Typ 162) [2011...]",
-            "16" :" Jetta (Typ 163) [2015...]",
-            "16" :" Jetta Syncro / Golf GT Syncro (Typ 167, 168) [1988]",
-            "16" :" Jetta (Syncro) (Typ 1G2) [1987...1989]",
-            "16" :" Jetta (Typ AV2) [2013] / Jetta (Typ AY2, AY3) [2014...2015] / Jetta (Typ AV3) [2015]",
-            "16" :" Scirocco (Typ 533, 534) [1983...1984]",
-            "16" :" New Beetle (Typ 5C1) / New Beetle Cabriolet (5C7) [2013...2014]",
-            "17" :" Golf I Cabrio / Rabbit Convertible (Typ 154, 155) [1984]",
-            "17" :" Golf II / Rabbit (Typ 177, 178, 179) [1983...1989]",
-            "17" :" Golf II (Typ 171, 172, 173, 174) [1984]",
-            "17" :" Golf II (Typ 176) [1985...1986]",
-            "17" :" Golf (Typ 174, 176) [2000...2009]",
-            "17" :" Jetta II (Typ 161, 162, 163, 164) [1984]",
-            "17" :" Jetta II (Typ 167) [1989]",
-            "17" :" Rabbit (Typ 175) [1983...1984]",
-            "17" :" Caddy (Typ 170) [2000...2007]",
-            "17" :" Scirocco (Typ 533, 534) [1984]",
-            "18" :" Iltis (Typ 183) [1986...1988]",
-            "18" :" Lavida (Typ 181, 182, 183) [2008...2013]",
-            "19" :" Jetta II (Typ 165, 166, 167, 168) [1984...1989]",
-            "19" :" Golf II (Typ 191, 192, 193, 194) [1984...1988]",
-            "19" :" Golf II (1983...1992), Jetta II (1984...1991)",
-            "19" :" Golf (Syncro) (Typ 1G1) [1986...1989]",
-            "16" :" Rallye Golf Syncro (Typ 1G4) [1986...1988]",
-            "19" :" Jetta (Syncro) (Typ 1G2) [1986...1989]",
+            "15": [
+              { name: "Golf I Cabrio / Rabbit Convertible (Typ 154, 155) [1983...1992]", from: 1983, to: 1992 },
+              { name: "Bora (Typ 152) [2009...]", from: 2009 },
+              { name: "Jetta I (Typ 161, 162, 163, 164) [1983]", from: 1983, to: 1983 },
+              { name: "Golf II (Typ 171, 172, 173, 174) [1983]", from: 1983, to: 1983 },
+              { name: "Scirocco (Typ 533, 534) [1983]", from: 1983, to: 1983 }
+            ],
+            "16": [
+              { name: "Golf I Cabrio / Rabbit Convertible (Typ 154, 155) [1983...1984]", from: 1983, to: 1984 },
+              { name: "Golf II (Typ 171, 172, 173, 174) [1983...1984]", from: 1983, to: 1984 },
+              { name: "Golf II (Typ 191, 192, 193, 194) [1986]", from: 1986, to: 1986 },
+              { name: "Golf Syncro (Typ 191, 192, 193, 194) [1988]", from: 1988, to: 1988 },
+              { name: "Golf (Syncro) (Typ 1G1) [1987...1989]", from: 1987, to: 1989 },
+              { name: "Rallye Golf Syncro (Typ 1G4) [1988]", from: 1988, to: 1988 },
+              { name: "Jetta II (Typ 161, 162, 163, 164) [1983...1984]", from: 1983, to: 1984 },
+              { name: "Jetta II (Typ 165, 166, 167, 168) [1986]", from: 1986, to: 1986 },
+              { name: "Jetta / Vento (Typ 162) [2011...]", from: 2011 },
+              { name: "Jetta (Typ 163) [2015...]", from: 2015 },
+              { name: "Jetta Syncro / Golf GT Syncro (Typ 167, 168) [1988]", from: 1988, to: 1988 },
+              { name: "Jetta (Syncro) (Typ 1G2) [1987...1989]", from: 1987, to: 1989 },
+              { name: "Jetta (Typ AV2) [2013] / Jetta (Typ AY2, AY3) [2014...2015] / Jetta (Typ AV3) [2015]", from: 2013 },
+              { name: "Scirocco (Typ 533, 534) [1983...1984]", from: 1983, to: 1984 },
+              { name: "New Beetle (Typ 5C1) / New Beetle Cabriolet (5C7) [2013...2014]", from: 2013, to: 2014 },
+              { name: "Rallye Golf Syncro (Typ 1G4) [1986...1988]", from: 1986, to: 1988 }
+            ],
+            "17": [
+              { name: "Golf I Cabrio / Rabbit Convertible (Typ 154, 155) [1984]", from: 1984, to: 1984 },
+              { name: "Golf II / Rabbit (Typ 177, 178, 179) [1983...1989]", from: 1983, to: 1989 },
+              { name: "Golf II (Typ 171, 172, 173, 174) [1984]", from: 1984, to: 1984 },
+              { name: "Golf II (Typ 176) [1985...1986]", from: 1985, to: 1986 },
+              { name: "Golf (Typ 174, 176) [2000...2009]", from: 2000, to: 2009 },
+              { name: "Jetta II (Typ 161, 162, 163, 164) [1984]", from: 1984, to: 1984 },
+              { name: "Jetta II (Typ 167) [1989]", from: 1989, to: 1989 },
+              { name: "Rabbit (Typ 175) [1983...1984]", from: 1983, to: 1984 },
+              { name: "Caddy (Typ 170) [2000...2007]", from: 2000, to: 2007 },
+              { name: "Scirocco (Typ 533, 534) [1984]", from: 1984, to: 1984 }
+            ],
+            "18": [
+              { name: "Iltis (Typ 183) [1986...1988]", from: 1986, to: 1988 },
+              { name: "Lavida (Typ 181, 182, 183) [2008...2013]", from: 2008, to: 2013 }
+            ],
+            "19": [
+              { name: "Jetta II (Typ 165, 166, 167, 168) [1984...1989]", from: 1984, to: 1989 },
+              { name: "Golf II (Typ 191, 192, 193, 194) [1984...1988]", from: 1984, to: 1988 },
+              { name: "Golf II (1983...1992), Jetta II (1984...1991)", from: 1983, to: 1992 },
+              { name: "Golf (Syncro) (Typ 1G1) [1986...1989]", from: 1986, to: 1989 },
+              { name: "Jetta (Syncro) (Typ 1G2) [1986...1989]", from: 1986, to: 1989 }
+            ],
             "1B" :" Tipo 1 (Typ 111, 113) [1998...2004] /Volkswagen Kaffer/",
             "1C" :" New Beetle (Typ 1C1, 1C9, 9C1, 9G1) [1998...2010]",
             "1E" :" Golf III Cabrio (1993...1998)",
@@ -1907,16 +1937,20 @@ const model_name_mapping_volkswagen = {
             "2K" :" Caddy II (2004...2010)",
             "2V" :" L80",
             "31" :" Passat B3 (1988...1993)",
-            "32" :" Passat B2 (1980...1988)",
-            "32" :" Passat B1 (...1980)",
+            "32": [
+              { name: "Passat B2 (1980...1988)" },
+              { name: "Passat B1 (...1980)" }
+            ],
             "33" :" Passat B1 (...1980)",
             "35" :" Passat CC (2008...2013)",
             "36" :" Passat B7 (2010...2015)",
             "3A" :" Passat B4 1994...1996)",
             "3B" :" Passat B5 (1996...2005)",
-            "3C" :" Passat B6 (2005...2010)",
-            "3C" :" Passat B7 (2010...2015)",
-            "3C" :" Passat B8 (2015...)",
+            "3C": [
+              { name: "Passat B6 (2005...2010)", from: 2005, to: 2010 },
+              { name: "Passat B7 (2010...2015)", from: 2010, to: 2015 },
+              { name: "Passat B8 (2015...)", from: 2015 }
+            ],
             "3D" :" Phaeton (2002...2016)",
             "3G" :" Passat B8 (2015...)",
             "3H" :" Arteon [2017...]",
@@ -1928,8 +1962,10 @@ const model_name_mapping_volkswagen = {
             "5N" :" Tiguan (2007...2016)",
             "5T" :" Touran II (2016...)",
             "5U" :" Gol (2008...)",
-            "5Z" :" Fox (2004...)",
-            "5Z" :" Suran/Spacebox (2011...2014)",
+            "5Z": [
+              { name: "Fox (2004...)", from: 2004 },
+              { name: "Suran/Spacebox (2011...2014)", from: 2011, to: 2014 }
+            ],
             "60" :" Ameo / Polo/Vento (sedan with a short trunk of Indian production) [2017...]",
             "61" :" Polo Sedan (2011...)",
             "6C" :" Polo V (2015...)",
@@ -1968,9 +2004,11 @@ const model_name_mapping_volkswagen = {
             "BR" :" Gran Santana (2012...)",
             "BU" :" JETTA",
             "C1" :" T-Cross [2019...]",
-            "CA" :" Atlas [2017...]",
-            "CA" :" Atlas Cross Sport [2020...]",
-            "CA" :" Terramont [2018...]",
+            "CA": [
+              { name: "Atlas [2017...]", from: 2017 },
+              { name: "Atlas Cross Sport [2020...]", from: 2020 },
+              { name: "Terramont [2018...]", from: 2018 }
+            ],
             "CD" :" Golf VIII [2020...]",
             "SA" :" Caddy IV [2016...]",
             "SE" :" Caddy IV [2016...]",
@@ -1995,15 +2033,21 @@ const plant_name_mapping_volkswagen = {
             "L" : "Lagos, Nigeria",
             "M" : "Puebla, Mexico",
             "N" : "Neckarsulm, Germany",
-            "P" : "Mosel, Germany",
-            "P" : "Anchieta, Brazil",
+            "P": [
+              { name: "Mosel, Germany", region: "Europe" },
+              { name: "Anchieta, Brazil", region: "South America" }
+            ],
             "R" : "Martorell, Spain",
             "S" : "Salzgitter, Germany",
-            "T" : "Sarajevo, Bosnia",
-            "T" : "Taubaté, Brazil",
+            "T": [
+              { name: "Sarajevo, Bosnia", region: "Europe" },
+              { name: "Taubaté, Brazil", region: "South America" }
+            ],
             "U" : "Uitenhage, South Africa",
-            "V" : "Westmoreland, USA (up to 1994)",
-            "V" : "Palmela, Portugal (from 1994)",
+            "V": [
+              { name: "Westmoreland, USA", to: 1994 },
+              { name: "Palmela, Portugal", from: 1995 }
+            ],
             "W" : "Wolfsburg, Germany",
             "X" : "Poznan, Poland",
             "Y" : "Pamplona, Spain",
@@ -2014,8 +2058,10 @@ const plant_name_mapping_volkswagen = {
             "4" : "Curitiba, Brazil",
             "6" : "Düsseldorf, Germany (Mercedes-Benz)",
             "7" : "Ludwigsfelde, Germany (Mercedes-Benz)",
-            "8" : "Dresden, Germany",
-            "8" : "General Pacheco, Argentina",
+            "8": [
+              { name: "Dresden, Germany", region: "Europe" },
+              { name: "General Pacheco, Argentina", region: "South America" }
+            ],
             "9" : "Wrzesnia, Poland",
             }
 // Mercedes
@@ -2036,8 +2082,10 @@ const model_name_mapping_NorthAm_mercedes = {
             "RLMW": "C-class W205",
             "WDB":"Mercedes-Benz AG",
             "WDBA": "E-class W123 / A123 / C123",
-            "WDBB": "SL-class R107 / C107",
-            "WDBB": "G-class (W461)",
+            "WDBB": [
+              { name: "SL-class R107 / C107" },
+              { name: "G-class (W461)" }
+            ],
             "WDBC": "S- class W126",
             "WDBD": "C-class (190) W201",
             "WDBE": "E-class W124 / C124 / S124 / A124",
@@ -2096,7 +2144,7 @@ const model_name_mapping_NorthAm_mercedes = {
 
 
 const plant_name_mapping_NorthAm_mercedes = {
-        "A" :"Sindelfingen",
+        "A": "Tuscaloosa, Alabama",
         "B" :"Sindelfingen",
         "C" :"Sindelfingen",
         "D" :"Sindelfingen",
@@ -2114,7 +2162,6 @@ const plant_name_mapping_NorthAm_mercedes = {
         "R" : "East London (South Africa)",
         "S" : "East London (South Africa)",
             
-        "A" : "Tuscaloosa, Alabama	",
 }
 
 const model_name_mapping_EurInd_mercedes = {
@@ -2143,7 +2190,7 @@ const model_name_mapping_EurInd_mercedes = {
             }
 
 const plant_name_mapping_EurInd_mercedes = {
-                "A" : " Sindelfingen",
+                "A": "Sindelfingen",
                 "B" : " Sindelfingen",
                 "C" : " Sindelfingen",
                 "D" : " Sindelfingen",
@@ -2162,7 +2209,6 @@ const plant_name_mapping_EurInd_mercedes = {
                 "3" : " Sttutgart, Germany	",
                 "7" : " Graz, Austria",
                     
-                "A" : "Tuscaloosa, Alabama",
 }
 // Jaguar
 const model_var_bodyType = {
@@ -2175,8 +2221,10 @@ const model_var_bodyType = {
             "20": "XJ8L, 4 doors sedan, long wheelbase",
             "23": "XJ8L, 4 doors sedan, extended wheelbase",
             "24": "Vanden Plas, 4 doors sedan",
-            "25": "Vanden Plas SC, 4 doors sedan (with compressor supercharged)	",
-            "25": "XJ Super V8, 4 doors saloon",
+            "25": [
+              { name: "Vanden Plas SC, 4 doors sedan (with compressor supercharged)" },
+              { name: "XJ Super V8, 4 doors saloon" }
+            ],
             "2A": "F-Pace, diesel",
             "2B": "F-Pace, petrol",
             "41": "XK / XKR 2 doors Coupe",
@@ -2191,8 +2239,10 @@ const model_var_bodyType = {
             "73": "XJR, 4 door saloon",
             "74": "Vanden Plas, 4 door saloon",
             "79": "XJ8L, 4 door saloon, long wheelbase",
-            "82": "Vanden Plas, 4 door saloon, long wheelbase",
-            "82": "Super V8, 4 door saloon, long wheelbase, 5 seats	",
+            "82": [
+              { name: "Vanden Plas, 4 door saloon, long wheelbase" },
+              { name: "Super V8, 4 door saloon, long wheelbase, 5 seats" }
+            ],
             "86": "Super V8 Portfolio, 4-door sedan, long wheelbase, 4 seats",
             }
 
@@ -2370,11 +2420,11 @@ const model_name_mapping_BMW = {
             "ND7":"	BMW 5-series (E60N)",
             "NT1":"	BMW 5-series (E60N)",
             "NT3":"	BMW 5-series (E60N)",
-            "NU1":"	BMW 5-series (E60N)",
+            "NU1": "BMW 5-series (E60)",
             "NU3":"	BMW 5-series (E60N)",
-            "NU5":"	BMW 5-series (E60N)",
+            "NU5": "BMW 5-series (E60)",
             "NU7":"	BMW 5-series (E60N)",
-            "NU9":"	BMW 5-series (E60N)",
+            "NU9": "BMW 5-series (E60)",
             "NV1":"	BMW 5-series (E60N)",
             "NV3":"	BMW 5-series (E60N)",
             "NV5":"	BMW 5-series (E60N)",
@@ -2419,9 +2469,6 @@ const model_name_mapping_BMW = {
             "NR3":"	BMW 5-series (E60)",
             "NR5":"	BMW 5-series (E60)",
             "NR7":"	BMW 5-series (E60)",
-            "NU1":"	BMW 5-series (E60)",
-            "NU5":"	BMW 5-series (E60)",
-            "NU9":"	BMW 5-series (E60)",
             "NZ1":"	BMW 5-series (E60)",
             "NZ3":"	BMW 5-series (E60)",
             "NZ5":"	BMW 5-series (E60)",
@@ -2477,7 +2524,10 @@ const model_name_mapping_tata = {
                             "6014" :	"INDIGO ECS LX",
                             "6262" :	"Tata Tiago ",
                             "4462" :	"Tata Sumo Gold",
-                            "6272" :	"Tata SPACIO ",
+                            "6272": [
+                              { name: "Tata SPACIO", to: 2011 },
+                              { name: "Nexon", from: 2017 }
+                            ],
                             "4574" :	"LPT 1109",
                             "5440" :	"LPT 1412",
                             "4037" :	"Safari LX/GX Dicor",
@@ -2489,7 +2539,6 @@ const model_name_mapping_tata = {
                             "4531" :	"Tata SFC 709 EX (Goods carrier)",
                             "6311" :	"Tata Harrier",
                             "6271" : "Nexon",
-                            "6272" :	"Nexon",
                             "6232" :	"Tata Zest", 
                             "4454" :	"Ace",
                             "4831" :	"Super Ace",
@@ -2511,11 +2560,10 @@ const model_name_mapping_tata = {
 const plant_mapping_tata = {
                             "P" :" Pune, Maharashtra",
                             "K" :" Sanand, Ahmedabad, Gujarat",
-                            "V" :" ",
+                            "V": "Dharwad, Karnataka",
                             "N" :" Jamshedpur, Jharkhand",
                             "L" :"Lukhnow, Uttar pradesh",
                             "U" :"Pantnagar, Uttarakhand",
-                            "V" :" Dharwad, Karnataka",
                             "W" :"Ranjangaon, Pune",
                             "Y" :"Kharagpur, West Bengal",
                             "Z" :"",
@@ -2589,20 +2637,24 @@ const plant_mapping_marutiSuzuki = {
                      }
 // ford europe
 const plant_name_mapping_fordEurope = {
-                    "A" : "Cologne / Dagenham",
+                    "A": [
+                      { name: "Cologne, Germany / Dagenham, UK" },
+                      { name: "Abchak, Belarus", makers: ["Y4F"] }
+                    ],
                     "E" : "Vsevolzhsk, Russia",
-                    "A" : "Abchak, Belarus",
-                    "B" : "Genk, Belgium (until February 2004)",
-                    "B" : "Hailwood, UK",
-                    "B" : "San Bernado, Brazil",
-                    "C" : "Saarlouis, Germany",
-                    "C" : "Embankments Chelny, Russia",
+                    "B": [
+                      { name: "Genk, Belgium" },
+                      { name: "Hailwood, UK", makers: ["SFA"] }
+                    ],
+                    "C": [
+                      { name: "Saarlouis, Germany" },
+                      { name: "Embankments Chelny, Russia", makers: ["X9F", "Z6F"] }
+                    ],
                     "K" : "Rhine, Germany",
                     "N" : "Pacheco, Spain",
-                    "R" : "Valencia, Spain",
+                    "R": "Valencia, Spain",
                     "S" : "Elabuga, Russia",
                     "T" : "Kocaeli, Turkey",
-                    "R" : "Chennai, India",
                 }
 
 const model_line_mapping_fordEurope = {
@@ -2708,8 +2760,10 @@ const ford_usa_modelName_forUsa1 = {
 const ford_usa_modelName_forUsa2 = {
     "T6":"Mercury Cougar",
         "U1":"Ford Expedition",
-        "U2":"Ford Expedition",
-        "U2":"Lincoln Navigator",
+        "U2": [
+          { name: "Ford Expedition" },
+          { name: "Lincoln Navigator", makers: ["5LD", "5LM"] }
+        ],
         "U4":"Ford Excursion",
         "U6":"Ford Explorer",
         "U7":"Mercury Mountaineer",
@@ -2734,8 +2788,10 @@ const ford_usa_modelName_forUsa2 = {
         "M9":"Lincoln Continental",
         "M5":"Mercury Sable (richer version of Ford Taurus)",
         "M6":"Mercury Mystique (re-faced European Ford Mondeo)",
-        "M7":"Mercury Grand Marquis (richer version of the Ford Crown Victoria)",
-        "M7":"Mercury Marauder (sportier and richer version of the Ford Crown Victoria)",
+        "M7": [
+          { name: "Mercury Grand Marquis (richer version of the Ford Crown Victoria)" },
+          { name: "Mercury Marauder (sportier and richer version of the Ford Crown Victoria)" }
+        ],
         "K4": "Ford EDGE AWD",
         "K7": "Ford Explorer FWD","K8": "Ford Explorer FWD",
         "K3":"Ford EDGE FWD",
