@@ -51,6 +51,7 @@ router.use('/LiveDateCommandsUplode', requireAuth, rbacMiddleware, LiveDateComma
 // -------------------------------
 const getActivationCodes = require("./Dashboard/ActivationCodes.js");
 const userVehicles = require("./Dashboard/UserVehicles.js");
+const faultCodeCoverage = require("./Dashboard/FaultCodeCoverage.js");
 
 router.get('/users', requireAuth, rbacMiddleware, getUsers);
 router.get('/ScanDetail', requireAuth, rbacMiddleware, ScanDetail);
@@ -73,6 +74,9 @@ router.get('/FaultCodeSymptoms', requireAuth, rbacMiddleware, FaultCodeSymptoms)
 router.get('/activation-codes', requireAuth, rbacMiddleware, getActivationCodes);
 router.get('/admin/user-vehicles', requireAuth, rbacMiddleware, userVehicles.getUserVehicles);
 router.delete('/admin/user-vehicles/:id', requireAuth, rbacMiddleware, userVehicles.removeUserVehicle);
+router.get('/admin/fault-coverage/summary', requireAuth, rbacMiddleware, faultCodeCoverage.getCoverageSummary);
+router.get('/admin/fault-coverage/codes', requireAuth, rbacMiddleware, faultCodeCoverage.getCoverageCodes);
+router.get('/admin/fault-coverage/top', requireAuth, rbacMiddleware, faultCodeCoverage.getTopCodes);
 router.get('/fetch_coverage', fetch_coverage);
 
 
