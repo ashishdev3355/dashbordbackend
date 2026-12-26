@@ -87,7 +87,7 @@ const ScanDetail = async (req, res) => {
       LEFT JOIN (
         SELECT DISTINCT ON (user_id) user_id, device_name
         FROM bluetooth_devices
-        ORDER BY user_id, created_at DESC
+        ORDER BY user_id, COALESCE(updated_at, created_at) DESC
       ) bt ON bt.user_id = scan.user_id
       ${whereClause}
       ORDER BY scan.id DESC
